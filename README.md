@@ -21,7 +21,7 @@ Install the Courier skill with `npx skills add trycourier/courier-skills` and co
 
 ## Prerequisites
 
-- Ruby 3.2 or newer
+- Ruby 3.3 or newer
 - A [Courier account](https://app.courier.com/signup) and an [API key](https://app.courier.com/settings/api-keys). A Test key is fine.
 - A subscription topic, created and published in [Platform → Preferences](https://app.courier.com/~/test/platform/preferences)
 - For SMS: an SMS provider such as Twilio connected in [Integrations](https://app.courier.com/integrations/catalog), and your phone number in E.164 form
@@ -83,6 +83,8 @@ Order#update!(status: "shipped")
 **The email never arrives.** In Test, `DEMO_EMAIL` has to belong to a teammate in your Courier workspace. To reach anyone else, connect your own email provider.
 
 **The SMS shows `UNROUTABLE` in Logs.** No SMS provider is connected in this environment, or `DEMO_PHONE` isn't E.164 (`+12025550156`, not `2025550156`).
+
+**The page says "Couldn't load your notifications."** The browser couldn't get an inbox token from `/courier/token`. The Rails server log shows why, usually a missing or wrong `COURIER_API_KEY`.
 
 **The inbox renders but stays empty.** The token's `user_id` has to match the send's `user_id`, which is `user_123` here.
 
