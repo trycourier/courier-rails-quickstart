@@ -1,0 +1,41 @@
+name: CI
+
+# Runs on every change and weekly, so a broken install, boot or a new
+# advisory in the committed Gemfile.lock shows up before a reader finds it.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 14 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # The oldest Ruby the Gemfile.lock installs on, and the newest.
+        ruby: ["3.3", "4.0"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          bundler-cache: true
+      - run: bin/rails db:prepare
+      - run: bin/rails zeitwerk:check
+      - run: bin/rails runner 'puts NotifyJob.name'
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+      - run: gem install bundler-audit
+      - run: bundle-audit check --update

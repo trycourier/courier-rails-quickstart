@@ -8,8 +8,18 @@
   // Importing the package registers <courier-inbox>.
   import { Courier } from "@trycourier/courier-ui-inbox";
 
-  const response = await fetch("<%= courier_token_path %>");
-  const { userId, token } = await response.json();
+  try {
+    const response = await fetch("<%= courier_token_path %>");
+    if (!response.ok) throw new Error(`Token request failed with ${response.status}`);
+    const { userId, token } = await response.json();
 
-  Courier.shared.signIn({ userId, jwt: token });
+    Courier.shared.signIn({ userId, jwt: token });
+  } catch (error) {
+    // The inbox can't show an error before sign-in, so swap it for a message instead of a spinner.
+    console.error(error);
+    const message = document.createElement("p");
+    message.setAttribute("role", "alert");
+    message.textContent = "Couldn't load your notifications. Reload the page to try again.";
+    document.querySelector("courier-inbox").replaceWith(message);
+  }
 </script>

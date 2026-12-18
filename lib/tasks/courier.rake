@@ -14,7 +14,12 @@ namespace :courier do
     user.update!(email: email, phone_number: ENV["DEMO_PHONE"].presence)
 
     order = user.orders.create!
-    order.update!(status: "shipped") # after_update_commit enqueues NotifyJob
+    begin
+      order.update!(status: "shipped") # after_update_commit enqueues NotifyJob
+    rescue NotImplementedError => e
+      # Inline jobs can't schedule NotifyJob's retry, so raise the Courier error that asked for one.
+      raise e.cause || e
+    end
 
     puts "Shipped order ##{order.id} for #{user.courier_id}. See it in https://app.courier.com/logs"
   end
