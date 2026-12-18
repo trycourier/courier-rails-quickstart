@@ -7,7 +7,7 @@ gem "sqlite3", "~> 2.1"
 gem "puma", ">= 6.0"
 
 # The Courier Ruby SDK. The gem is trycourier, the library is courier.
-gem "trycourier", "~> 7.1", require: "courier"
+gem "trycourier", "~> 7.6", require: "courier"
 
 gem "tzinfo-data", platforms: %i[ windows jruby ]
 
